@@ -156,6 +156,9 @@ namespace Nez.Textures
 		public static RenderTarget2D Create(int width, int height, SurfaceFormat preferredFormat,
 		                                    DepthFormat preferredDepthFormat)
 		{
+#if IOS
+			preferredDepthFormat = DepthFormat.None;
+#endif
 			return new RenderTarget2D(Core.GraphicsDevice, width, height, false, preferredFormat, preferredDepthFormat,
 				0, RenderTargetUsage.PreserveContents);
 		}

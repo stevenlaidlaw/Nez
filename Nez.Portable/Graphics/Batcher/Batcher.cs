@@ -91,6 +91,11 @@ namespace Nez
 		static readonly float[] _cornerOffsetX = new float[] {0.0f, 1.0f, 0.0f, 1.0f};
 		static readonly float[] _cornerOffsetY = new float[] {0.0f, 0.0f, 1.0f, 1.0f};
 		static readonly short[] _indexData = GenerateIndexArray();
+#if IOS
+		static readonly RasterizerState DefaultRasterizerState = RasterizerState.CullNone;
+#else
+		static readonly RasterizerState DefaultRasterizerState = RasterizerState.CullCounterClockwise;
+#endif
 
 		#endregion
 
@@ -161,37 +166,37 @@ namespace Nez
 		public void Begin()
 		{
 			Begin(BlendState.AlphaBlend, Core.DefaultSamplerState, DepthStencilState.None,
-				RasterizerState.CullCounterClockwise, null, Matrix.Identity, false);
+				DefaultRasterizerState, null, Matrix.Identity, false);
 		}
 
 		public void Begin(Effect effect)
 		{
 			Begin(BlendState.AlphaBlend, Core.DefaultSamplerState, DepthStencilState.None,
-				RasterizerState.CullCounterClockwise, effect, Matrix.Identity, false);
+				DefaultRasterizerState, effect, Matrix.Identity, false);
 		}
 
 		public void Begin(Material material)
 		{
 			Begin(material.BlendState, material.SamplerState, material.DepthStencilState,
-				RasterizerState.CullCounterClockwise, material.Effect);
+				DefaultRasterizerState, material.Effect);
 		}
 
 		public void Begin(Matrix transformationMatrix)
 		{
 			Begin(BlendState.AlphaBlend, Core.DefaultSamplerState, DepthStencilState.None,
-				RasterizerState.CullCounterClockwise, null, transformationMatrix, false);
+				DefaultRasterizerState, null, transformationMatrix, false);
 		}
 
 		public void Begin(BlendState blendState)
 		{
-			Begin(blendState, Core.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise,
+			Begin(blendState, Core.DefaultSamplerState, DepthStencilState.None, DefaultRasterizerState,
 				null, Matrix.Identity, false);
 		}
 
 		public void Begin(Material material, Matrix transformationMatrix)
 		{
 			Begin(material.BlendState, material.SamplerState, material.DepthStencilState,
-				RasterizerState.CullCounterClockwise, material.Effect, transformationMatrix, false);
+				DefaultRasterizerState, material.Effect, transformationMatrix, false);
 		}
 
 		public void Begin(BlendState blendState, SamplerState samplerState, DepthStencilState depthStencilState,
@@ -248,7 +253,7 @@ namespace Nez
 			_blendState = blendState ?? BlendState.AlphaBlend;
 			_samplerState = samplerState ?? Core.DefaultSamplerState;
 			_depthStencilState = depthStencilState ?? DepthStencilState.None;
-			_rasterizerState = rasterizerState ?? RasterizerState.CullCounterClockwise;
+			_rasterizerState = rasterizerState ?? DefaultRasterizerState;
 
 			_customEffect = effect;
 			_transformMatrix = transformationMatrix;
@@ -1019,7 +1024,11 @@ namespace Nez
 				_vertexBuffer.SetDataPointerEXT(0, (IntPtr)p, _numSprites * VertexPositionColorTexture4.RealStride, SetDataOptions.Discard);
 			}
 			#else
+#if IOS
+			_vertexBuffer.SetData(0, _vertexInfo, 0, _numSprites, VertexPositionColorTexture4.RealStride, SetDataOptions.None);
+#else
 			_vertexBuffer.SetData(0, _vertexInfo, 0, _numSprites, VertexPositionColorTexture4.RealStride, SetDataOptions.Discard);
+#endif
 			#endif
 
 			curTexture = _textureInfo[0];
